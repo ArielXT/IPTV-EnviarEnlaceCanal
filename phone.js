@@ -72,7 +72,7 @@
     msg('Enviando…');
     var body = LinkCrypto.encrypt(c, JSON.stringify(data));
     var topic = LinkCrypto.topic(c);
-    post(NTFY + '/' + topic, body, function () {
+    Ntfy.publish(NTFY, topic, body, function () {
       $('send').disabled = false;
       showDone(topic);
     }, function () {
@@ -81,50 +81,34 @@
     });
   });
 
-  function post(url, body, ok, err) {
-    var x = new XMLHttpRequest();
-    x.open('POST', url, true);
-    x.onreadystatechange = function () { if (x.readyState === 4) (x.status >= 200 && x.status < 300 ? ok : err)(); };
-    x.send(body);
-  }
-
   // ---------- Confirmación de la TV ----------
-  var waitTimer = null;
+  // Una sola conexión abierta con ntfy hasta que la TV confirme (máximo 90 s)
+  var waitTimer = null, waiting = null;
+  function stopWaiting() { clearTimeout(waitTimer); if (waiting) { waiting.stop(); waiting = null; } }
   function showDone(topic) {
     $('form').classList.add('hidden'); document.querySelector('.tabs').classList.add('hidden'); $('codeBox').classList.add('hidden');
     $('done').classList.remove('hidden'); $('done').classList.remove('ok');
     $('doneTitle').textContent = 'Enviado';
     $('doneText').textContent = 'Esperando que la TV lo reciba… (deja la TV en la pantalla del código QR)';
-    var since = Math.floor(Date.now() / 1000) - 5, until = Date.now() + 90000;
-    clearTimeout(waitTimer);
-    (function check() {
-      var x = new XMLHttpRequest();
-      x.open('GET', NTFY + '/' + topic + '-ok/json?poll=1&since=' + since, true);
-      x.onreadystatechange = function () {
-        if (x.readyState !== 4) return;
-        if (x.status === 200 && hasMessage(x.responseText)) {
-          $('done').classList.add('ok');
-          $('doneTitle').textContent = '¡Listo!';
-          $('doneText').textContent = 'La TV recibió tu lista y la está cargando. Ya puedes cerrar esta página.';
-          return;
-        }
-        if (Date.now() < until) waitTimer = setTimeout(check, 3000);
-        else $('doneText').textContent = 'La TV aún no confirma. Comprueba que siga mostrando el código QR y vuelve a enviar.';
-      };
-      x.send();
-    })();
-  }
-  // ntfy responde una línea JSON por mensaje
-  function hasMessage(text) {
-    var lines = (text || '').split('\n');
-    for (var i = 0; i < lines.length; i++) {
-      try { if (JSON.parse(lines[i]).event === 'message') return true; } catch (e) {}
-    }
-    return false;
+    stopWaiting();
+    waiting = Ntfy.listen(NTFY, topic + '-ok', {
+      since: Math.floor(Date.now() / 1000) - 5,
+      onMessage: function () {
+        clearTimeout(waitTimer); waiting = null;
+        $('done').classList.add('ok');
+        $('doneTitle').textContent = '¡Listo!';
+        $('doneText').textContent = 'La TV recibió tu lista y la está cargando. Ya puedes cerrar esta página.';
+        return true;
+      }
+    });
+    waitTimer = setTimeout(function () {
+      stopWaiting();
+      $('doneText').textContent = 'La TV aún no confirma. Comprueba que siga mostrando el código QR y vuelve a enviar.';
+    }, 90000);
   }
 
   $('again').addEventListener('click', function () {
-    clearTimeout(waitTimer);
+    stopWaiting();
     $('done').classList.add('hidden'); $('form').classList.remove('hidden'); document.querySelector('.tabs').classList.remove('hidden');
     if (!code) $('codeBox').classList.remove('hidden');
     msg('');
