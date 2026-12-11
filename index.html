@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0c18">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <title>Enviar lista a la TV</title>
+  <link rel="stylesheet" href="phone.css">
+</head>
+<body>
+  <main class="card">
+    <header class="head">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8M12 18v3M10 9l4 2.5-4 2.5z"/></svg>
+      </div>
+      <div>
+        <h1>Enviar lista a la TV</h1>
+        <p class="sub" id="tvState">Escribe el código que aparece en la TV</p>
+      </div>
+    </header>
+
+    <!-- Código de la TV (se rellena solo si se entró con el QR) -->
+    <section id="codeBox" class="field">
+      <label for="code">Código de la TV</label>
+      <input id="code" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH-JKMN" maxlength="16">
+    </section>
+
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab active" data-tab="m3u" role="tab">Enlace de la lista</button>
+      <button type="button" class="tab" data-tab="xtream" role="tab">Usuario y clave</button>
+    </div>
+
+    <form id="form" autocomplete="off" novalidate>
+      <section class="pane" data-pane="m3u">
+        <div class="field">
+          <label for="url">Enlace M3U</label>
+          <div class="with-btn">
+            <input id="url" type="url" inputmode="url" spellcheck="false" placeholder="http://servidor.com/lista.m3u">
+            <button type="button" id="paste" class="ghost">Pegar</button>
+          </div>
+          <p class="hint" id="urlHint">Lo encuentras en el mensaje o correo de tu proveedor.</p>
+        </div>
+      </section>
+
+      <section class="pane hidden" data-pane="xtream">
+        <div class="field">
+          <label for="server">Servidor (con puerto)</label>
+          <input id="server" type="url" inputmode="url" spellcheck="false" placeholder="http://servidor.com:8080">
+        </div>
+        <div class="field">
+          <label for="user">Usuario</label>
+          <input id="user" type="text" autocapitalize="off" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="pass">Contraseña</label>
+          <input id="pass" type="text" autocapitalize="off" spellcheck="false">
+        </div>
+      </section>
+
+      <div class="field">
+        <label for="name">Nombre para la lista <span class="opt">(opcional)</span></label>
+        <input id="name" type="text" placeholder="Ej: Lista de casa" maxlength="40">
+      </div>
+
+      <p id="msg" class="msg" role="status"></p>
+      <button type="submit" id="send" class="primary">Enviar a la TV</button>
+    </form>
+
+    <section id="done" class="done hidden">
+      <div class="done-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
+      </div>
+      <h2 id="doneTitle">Enviado</h2>
+      <p id="doneText" class="sub">Esperando que la TV lo reciba…</p>
+      <button type="button" id="again" class="ghost">Enviar otra lista</button>
+    </section>
+
+    <footer class="foot">
+      Tu enlace viaja cifrado: solo tu TV puede leerlo. Esta página no guarda nada.
+    </footer>
+  </main>
+
+  <script src="link-crypto.js"></script>
+  <script src="phone.js"></script>
+</body>
+</html>
